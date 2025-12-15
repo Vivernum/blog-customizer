@@ -3,7 +3,7 @@
 	left: 0;
 	width: 616px;
 	height: 100%;
-	overflow: scroll;
+	// overflow: scroll;
 	transform: translate(-616px);
 	transition: transform 0.5s ease;
 }
@@ -14,13 +14,14 @@
 
 .form {
 	display: flex;
+	gap: 50px;
 	flex-shrink: 0;
 	flex-direction: column;
 	box-sizing: border-box;
-	width: 616px;
+	// width: 616px;
 	height: auto;
 	min-height: 100%;
-	padding: 50px 31px;
+	padding: 50px 30px;
 	background-color: #ffffff;
 	border-right: 1px solid #000000;
 }
