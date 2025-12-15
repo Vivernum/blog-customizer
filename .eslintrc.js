@@ -40,4 +40,5 @@ module.exports = {
 		'import/no-named-as-default': 'off',
 		'@typescript-eslint/no-empty-function': 'off',
 	},
+	"prettier/prettier": ["error", { "endOfLine": "auto" }],
 };
