@@ -5,7 +5,6 @@ import clsx from 'clsx';
 import { Article } from './components/article/Article';
 import { ArticleParamsForm } from './components/article-params-form/ArticleParamsForm';
 import { defaultArticleState, OptionType } from './constants/articleProps';
-import { StateOptions } from './components/article-params-form/ArticleParamsForm';
 
 import './styles/index.scss';
 import styles from './styles/index.module.scss';
@@ -14,24 +13,44 @@ const domNode = document.getElementById('root') as HTMLDivElement;
 const root = createRoot(domNode);
 
 export type FormProps = {
-	handler: handler;
-	bgColor: OptionType;
+	handler: TSubmitHandler;
+	fontFamily: OptionType,
+	fontColor: OptionType,
+	bgColor: OptionType,
+	contentWidth: OptionType,
+	fontSize: OptionType,
 };
 
-export type handler = (option: StateOptions) => void;
+export type StateOptions = Omit<FormProps, 'handler'>;
+
+export type TSubmitHandler = (option?: StateOptions) => void;
+
+export const defaultStates = {
+	fontFamily: defaultArticleState.fontFamilyOption,
+	fontColor: defaultArticleState.fontColor,
+	bgColor: defaultArticleState.backgroundColor,
+	contentWidth: defaultArticleState.contentWidth,
+	fontSize: defaultArticleState.fontSizeOption,
+}
 
 const App = () => {
 
-	const handleChange = (option: StateOptions) => {
-		setState({
+	function handleSubmit(option?: StateOptions) {
+		if (!option) {
+			setState({
+				...state,
+				...defaultStates,
+			});
+			return;
+		}else setState({
 			...state,
 			...option,
 		});
 	};
 
 	const [state, setState] = useState<FormProps>({
-		handler: handleChange,
-		bgColor: defaultArticleState.backgroundColor,
+		handler: handleSubmit,
+		...defaultStates,
 	});
 
 	return (
@@ -39,14 +58,21 @@ const App = () => {
 			className={clsx(styles.main)}
 			style={
 				{
-					'--font-family': defaultArticleState.fontFamilyOption.value,
-					'--font-size': defaultArticleState.fontSizeOption.value,
-					'--font-color': defaultArticleState.fontColor.value,
-					'--container-width': defaultArticleState.contentWidth.value,
+					'--font-family': state.fontFamily.value,
+					'--font-size': state.fontSize.value,
+					'--font-color': state.fontColor.value,
+					'--container-width': state.contentWidth.value,
 					'--bg-color': state.bgColor.value,
 				} as CSSProperties
 			}>
-			<ArticleParamsForm bgColor={state.bgColor} handler={handleChange}/>
+			<ArticleParamsForm
+				handler={handleSubmit}
+				bgColor={state.bgColor}
+				fontColor={state.fontColor}
+				fontFamily={state.fontFamily}
+				contentWidth={state.contentWidth}
+				fontSize={state.fontSize}
+				/>
 			<Article />
 		</main>
 	);
