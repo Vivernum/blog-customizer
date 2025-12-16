@@ -12,7 +12,7 @@ import styles from './styles/index.module.scss';
 const domNode = document.getElementById('root') as HTMLDivElement;
 const root = createRoot(domNode);
 
-// TODO: добавить комментарии
+// Типы для пропсов формы
 export type FormProps = {
 	handler: TSubmitHandler;
 	fontFamily: OptionType,
@@ -22,9 +22,12 @@ export type FormProps = {
 	fontSize: OptionType,
 };
 
+// Тип для стейтов формы
 export type StateOptions = Omit<FormProps, 'handler'>;
+// Тип для обработчика сабмитов формы
 export type TSubmitHandler = (option?: StateOptions) => void;
 
+// Константа со изначальными стейтами
 export const defaultStates = {
 	fontFamily: defaultArticleState.fontFamilyOption,
 	fontColor: defaultArticleState.fontColor,
@@ -34,8 +37,9 @@ export const defaultStates = {
 }
 
 const App = () => {
-
+	// Обработчик сабмитов
 	function handleSubmit(options?: StateOptions) {
+		// Если не были переданы опции(стейты) - устанавливаем изначальные
 		if (!options) {
 			setState({
 				...state,
@@ -47,7 +51,7 @@ const App = () => {
 			...options,
 		});
 	};
-
+	// Инициализация стейтов длл непосредственно применения в настройках
 	const [state, setState] = useState<FormProps>({
 		handler: handleSubmit,
 		...defaultStates,
