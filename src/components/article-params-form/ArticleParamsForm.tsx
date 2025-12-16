@@ -1,21 +1,38 @@
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
-import { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import styles from './ArticleParamsForm.module.scss';
 import clsx from 'clsx';
 import { RadioGroup } from 'src/ui/radio-group';
 import { Select } from 'src/ui/select';
-import { backgroundColors, contentWidthArr, defaultArticleState, fontColors, fontFamilyOptions, fontSizeOptions, OptionType } from 'src/constants/articleProps';
+import { backgroundColors, contentWidthArr, fontColors, fontFamilyOptions, fontSizeOptions, OptionType } from 'src/constants/articleProps';
 import { Separator } from 'src/ui/separator';
-import { defaultStates, FormProps, StateOptions, TSubmitHandler } from 'src/index';
+import { defaultStates, FormProps, StateOptions } from 'src/index';
+
+import stylesButton from 'src/ui/arrow-button/ArrowButton.module.scss';
+import stylesSelect from 'src/ui/select/Select.module.scss';
 
 export const ArticleParamsForm = (props: FormProps) => {
-	const [isOpen, setIsOpen] = useState<boolean>(true);
+	const [isOpen, setIsOpen] = useState<boolean>(false);
+	const formRef = useRef<HTMLElement | null>(null);
 
-	const [state, setState] = useState<StateOptions>({
-		...defaultStates,
-	});
+	useEffect(() => {
+		const hadnleClick = (e: MouseEvent) => {
+			const isButton = e.target as HTMLElement;
+			if (isButton.classList.contains(stylesButton.container) || isButton.classList.contains(stylesButton.arrow)) {
+				() => setIsOpen(!isOpen);
+				return;
+			};
+			if (!formRef.current?.contains(e.target as Node) && isButton.classList.contains(stylesSelect.select)) setIsOpen(false);
+		};
+
+		document.addEventListener('click', hadnleClick);
+
+		return () => document.removeEventListener('click', hadnleClick);
+	}, []);
+
+	const [state, setState] = useState<StateOptions>(defaultStates);
 
 	const updateState = (name: keyof StateOptions, value: OptionType) => {
 		setState({
@@ -27,7 +44,7 @@ export const ArticleParamsForm = (props: FormProps) => {
 	return (
 		<>
 			<ArrowButton isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />
-			<aside className={clsx(styles.container, {[styles.container_open]: isOpen})}>
+			<aside ref={formRef} className={clsx(styles.container, {[styles.container_open]: isOpen})}>
 				<form className={styles.form}>
 					<Select
 						title='Шрифт'
@@ -40,7 +57,7 @@ export const ArticleParamsForm = (props: FormProps) => {
 						title='Размер шрифта'
 						options={fontSizeOptions}
 						selected={state.fontSize}
-						onChange={(option) => updateState('fontSize',option)}
+						onChange={(option) => updateState('fontSize', option)}
 						/>
 					<Select
 						title='Цвет шрифта'
@@ -53,13 +70,13 @@ export const ArticleParamsForm = (props: FormProps) => {
 						title='Цвет фона'
 						options={backgroundColors}
 						selected={state.bgColor}
-						onChange={(option) => updateState('bgColor' ,option)}
+						onChange={(option) => updateState('bgColor', option)}
 					/>
 					<Select
 						title='Ширина конента'
 						options={contentWidthArr}
 						selected={state.contentWidth}
-						onChange={(option) => updateState('contentWidth' ,option)}
+						onChange={(option) => updateState('contentWidth', option)}
 					/>
 					<div className={styles.bottomContainer}>
 						<Button

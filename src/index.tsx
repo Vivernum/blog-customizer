@@ -12,6 +12,7 @@ import styles from './styles/index.module.scss';
 const domNode = document.getElementById('root') as HTMLDivElement;
 const root = createRoot(domNode);
 
+// TODO: добавить комментарии
 export type FormProps = {
 	handler: TSubmitHandler;
 	fontFamily: OptionType,
@@ -22,7 +23,6 @@ export type FormProps = {
 };
 
 export type StateOptions = Omit<FormProps, 'handler'>;
-
 export type TSubmitHandler = (option?: StateOptions) => void;
 
 export const defaultStates = {
@@ -35,8 +35,8 @@ export const defaultStates = {
 
 const App = () => {
 
-	function handleSubmit(option?: StateOptions) {
-		if (!option) {
+	function handleSubmit(options?: StateOptions) {
+		if (!options) {
 			setState({
 				...state,
 				...defaultStates,
@@ -44,7 +44,7 @@ const App = () => {
 			return;
 		}else setState({
 			...state,
-			...option,
+			...options,
 		});
 	};
 
