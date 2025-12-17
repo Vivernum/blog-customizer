@@ -147,8 +147,16 @@ export const ArticleParamsForm = (props: ArticleProps) => {
 						}
 					/>
 					<div className={styles.bottomContainer}>
-						<Button title='Сбросить' htmlType='reset' type='clear' />
-						<Button title='Применить' htmlType='submit' type='apply' />
+						<Button
+						title='Сбросить'
+						htmlType='reset'
+						type='clear'
+						/>
+						<Button
+							title='Применить'
+							htmlType='submit'
+							type='apply'
+						/>
 					</div>
 				</form>
 			</aside>
