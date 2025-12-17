@@ -7,16 +7,27 @@ import clsx from 'clsx';
 import { Text } from 'src/ui/text';
 import { RadioGroup } from 'src/ui/radio-group';
 import { Select } from 'src/ui/select';
-import { backgroundColors, contentWidthArr, fontColors, fontFamilyOptions, fontSizeOptions, OptionType } from 'src/constants/articleProps';
+import {
+	backgroundColors,
+	contentWidthArr,
+	fontColors,
+	fontFamilyOptions,
+	fontSizeOptions,
+} from 'src/constants/articleProps';
 import { Separator } from 'src/ui/separator';
-import { defaultStates, FormProps, StateOptions } from 'src/index';
+import { defaultStates, FormProps } from 'src/App';
 
 import stylesButton from 'src/ui/arrow-button/ArrowButton.module.scss';
 import stylesOption from 'src/ui/select/Select.module.scss';
 
-export const ArticleParamsForm = (props: FormProps) => {
+type ArticleProps = {
+	currentArticleState: FormProps;
+	setCurrentArticleState: React.Dispatch<React.SetStateAction<FormProps>>;
+};
+
+export const ArticleParamsForm = (props: ArticleProps) => {
 	// Состояние открытия/закрытия формы
-	const [isOpen, setIsOpen] = useState<boolean>(false);
+	const [formVisability, setFormVisability] = useState<boolean>(false);
 
 	// Ссылка на форму (за исключением стрелки, потому что я так и не смог получить ссылку на весь контейнер)
 	const formRef = useRef<HTMLElement | null>(null);
@@ -29,97 +40,115 @@ export const ArticleParamsForm = (props: FormProps) => {
 			// то открываем/закрываем форму
 			// Пришлось сделать так, потому что, видимо, слушатель всей страница как-то перекрывает слушатель в пропсах ArrowButton
 			// и он не срабатывает
-			if (target.classList.contains(stylesButton.container) || target.classList.contains(stylesButton.arrow)) {
-				() => setIsOpen(!isOpen);
+			if (
+				target.classList.contains(stylesButton.container) ||
+				target.classList.contains(stylesButton.arrow)
+			) {
+				() => setFormVisability(!formVisability);
 				return;
-			};
+			}
 			// Если контейнер aside и его узлы не были нажаты, а так же не был нажат option, то закрываем форму
 			// Второе условие пришлось добавить, потому что, видимо, из-за вложенности или особенностей рендера,
 			// при нажатии на какую-либо опцию, форма закрывалась
-			if (!formRef.current?.contains(e.target as Node) && !target.classList.contains(stylesOption.option)) setIsOpen(false);
+			if (
+				!formRef.current?.contains(e.target as Node) &&
+				!target.classList.contains(stylesOption.option)
+			)
+				setFormVisability(false);
 		};
 
-		document.addEventListener('click', hadnleClick);
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') setFormVisability(false);
+		};
 
-		return () => document.removeEventListener('click', hadnleClick);
-	}, []);
+		if (!formVisability) return;
+		else {
+			window.addEventListener('click', hadnleClick);
+			window.addEventListener('keydown', handleKeyDown);
+		}
+
+		return () => {
+			window.removeEventListener('click', hadnleClick);
+			window.removeEventListener('keydown', handleKeyDown);
+		};
+	}, [formVisability]);
 
 	// Состояния формы для отображения на экране
-	const [state, setState] = useState<StateOptions>(defaultStates);
+	const [formOptions, setFormOptions] = useState<FormProps>(defaultStates);
 
-	// Функция для обновления нужных стейтов
-	const updateState = (name: keyof StateOptions, value: OptionType) => {
-		setState({
-			...state,
-			[name]: value,
-		});
+	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+		e.preventDefault();
+		props.setCurrentArticleState(formOptions);
+	};
+
+	const handleReset = () => {
+		setFormOptions(defaultStates);
+		props.setCurrentArticleState(defaultStates);
 	};
 
 	return (
 		<>
-			<ArrowButton isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />
-			<aside ref={formRef} className={clsx(styles.container, {[styles.container_open]: isOpen})}>
-				<form className={styles.form}>
-					<Text
-						as='h2'
-						size={31}
-						weight={800}
-						uppercase={true}
-					>Задайте параметры</Text>
+			<ArrowButton
+				isOpen={formVisability}
+				onClick={() => setFormVisability(!formVisability)}
+			/>
+			<aside
+				ref={formRef}
+				className={clsx(styles.container, {
+					[styles.container_open]: formVisability,
+				})}>
+				<form
+					className={styles.form}
+					onSubmit={handleSubmit}
+					onReset={handleReset}>
+					<Text as='h2' size={31} weight={800} uppercase={true}>
+						Задайте параметры
+					</Text>
 					<Select
 						title='Шрифт'
 						options={fontFamilyOptions}
-						selected={state.fontFamily}
-						onChange={(option) => updateState('fontFamily', option)}
+						selected={formOptions.fontFamily}
+						onChange={(option) =>
+							setFormOptions({ ...formOptions, fontFamily: option })
+						}
 					/>
 					<RadioGroup
 						name='Размер шрифта'
 						title='Размер шрифта'
 						options={fontSizeOptions}
-						selected={state.fontSize}
-						onChange={(option) => updateState('fontSize', option)}
-						/>
+						selected={formOptions.fontSize}
+						onChange={(option) =>
+							setFormOptions({ ...formOptions, fontSize: option })
+						}
+					/>
 					<Select
 						title='Цвет шрифта'
 						options={fontColors}
-						selected={state.fontColor}
-						onChange={(option) => updateState('fontColor', option)}
+						selected={formOptions.fontColor}
+						onChange={(option) =>
+							setFormOptions({ ...formOptions, fontColor: option })
+						}
 					/>
-					<Separator/>
+					<Separator />
 					<Select
 						title='Цвет фона'
 						options={backgroundColors}
-						selected={state.bgColor}
-						onChange={(option) => updateState('bgColor', option)}
+						selected={formOptions.bgColor}
+						onChange={(option) =>
+							setFormOptions({ ...formOptions, bgColor: option })
+						}
 					/>
 					<Select
 						title='Ширина конента'
 						options={contentWidthArr}
-						selected={state.contentWidth}
-						onChange={(option) => updateState('contentWidth', option)}
+						selected={formOptions.contentWidth}
+						onChange={(option) =>
+							setFormOptions({ ...formOptions, contentWidth: option })
+						}
 					/>
 					<div className={styles.bottomContainer}>
-						<Button
-						title='Сбросить'
-						htmlType='reset'
-						type='clear'
-						onClick={(e: React.MouseEvent) =>
-							{
-								e.preventDefault();
-								setState(defaultStates);
-								props.handler();
-							}}
-						/>
-						<Button
-							title='Применить'
-							htmlType='submit'
-							type='apply'
-							onClick={(e: React.MouseEvent) =>
-							{
-								e.preventDefault();
-								props.handler(state);
-							}}
-						/>
+						<Button title='Сбросить' htmlType='reset' type='clear' />
+						<Button title='Применить' htmlType='submit' type='apply' />
 					</div>
 				</form>
 			</aside>
